@@ -1,0 +1,443 @@
+<!DOCTYPE html> 
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sistem Informasi Barang - SMAN 1 Magetan</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        smanBlue: '#1E88E5',
+                        smanRed: '#D32F2F',
+                        smanYellow: '#FBC02D',
+                        smanDark: '#212121',
+                        bgLight: '#F3F4F6',
+                        darkBg: '#111827',
+                        darkCard: '#1F2937',
+                        darkInput: '#374151',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body, div, nav, button, input, select, textarea, table, tr, td, th {
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+        .active-nav { color: #FBC02D; font-weight: 700; border-bottom: 2px solid #FBC02D; }
+        .page-transition { animation: fadeInScale 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes fadeInScale { 
+            from { opacity: 0; transform: scale(0.98) translateY(10px); } 
+            to { opacity: 1; transform: scale(1) translateY(0); } 
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1E88E5; border-radius: 10px; }
+        
+        .toast-enter { transform: translateY(100%); opacity: 0; }
+        .toast-enter-active { transform: translateY(0); opacity: 1; transition: all 0.3s ease-out; }
+    </style>
+</head>
+<body class="text-smanDark bg-bgLight dark:bg-darkBg dark:text-gray-100 flex flex-col min-h-screen">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="bg-smanBlue dark:bg-gray-900 text-white shadow-lg sticky top-0 z-50 border-b border-blue-600 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-3 cursor-pointer select-none" onclick="app.navigate('home')">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT-C0IDYx7vtd5_vIaL0CGaWwVgFDD2TJsMvQ&s" alt="Logo SMAN 1 Magetan" class="h-10 w-10 rounded-full bg-white p-0.5 shadow-sm object-contain">
+                    <div class="flex flex-col">
+                        <span class="font-bold text-sm md:text-base leading-tight">SMAN 1 MAGETAN</span>
+                        <span class="text-[10px] text-blue-100 dark:text-gray-400 uppercase tracking-widest font-medium">Sistem Informasi Barang</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="hidden md:flex items-center space-x-6">
+                        <button onclick="app.navigate('home')" id="nav-home" class="py-2 hover:text-smanYellow transition text-sm font-medium">Beranda</button>
+                        <button onclick="app.navigate('list')" id="nav-list" class="py-2 hover:text-smanYellow transition text-sm font-medium">Daftar Barang</button>
+                        <button onclick="app.navigate('report')" id="nav-report" class="py-2 hover:text-smanYellow transition text-sm font-medium">Lapor / Titip</button>
+                        <button onclick="app.navigate('admin')" id="nav-admin" class="ml-2 py-2 px-5 bg-white text-smanBlue rounded-full hover:bg-smanYellow hover:text-smanDark transition font-bold text-xs shadow-md dark:bg-gray-800 dark:text-blue-400">
+                            ADMIN PANEL
+                        </button>
+                    </div>
+
+                    <button onclick="app.toggleTheme()" class="p-2 rounded-full hover:bg-white/10 transition active:scale-90">
+                        <i id="theme-icon" class="fas fa-moon text-lg"></i>
+                    </button>
+
+                    <button onclick="app.toggleMobileMenu()" class="md:hidden text-white p-2">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="mobile-menu" class="hidden md:hidden bg-blue-700 dark:bg-gray-800 border-t border-blue-600 dark:border-gray-700">
+            <div class="flex flex-col">
+                <button onclick="app.navigate('home')" class="p-4 text-left border-b border-blue-600/50">Beranda</button>
+                <button onclick="app.navigate('list')" class="p-4 text-left border-b border-blue-600/50">Daftar Barang</button>
+                <button onclick="app.navigate('report')" class="p-4 text-left border-b border-blue-600/50">Formulir Lapor</button>
+                <button onclick="app.navigate('admin')" class="p-4 text-left font-bold text-smanYellow">Admin Area</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="flex-grow w-full max-w-7xl mx-auto px-4 py-6 page-transition min-h-[80vh]">
+        <!-- Konten Injected -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-smanDark dark:bg-black text-gray-400 py-10 mt-auto text-sm border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 text-center md:text-left grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <h3 class="font-bold text-white tracking-wider mb-3">SMAN 1 MAGETAN</h3>
+                <p class="text-gray-500 leading-relaxed">Jl. Monginsidi No. 24, Magetan, Jawa Timur.</p>
+            </div>
+            <div class="flex flex-col items-center md:items-end gap-2">
+                <span class="text-[10px] uppercase text-gray-600 font-bold">Dikembangkan Oleh</span>
+                <span class="text-lg font-bold text-white">Akhram Rafay Fatih Nizzar</span>
+                <span class="text-xs text-smanYellow font-medium bg-smanYellow/10 px-3 py-1 rounded-full border border-smanYellow/20">Kelas XII-8</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="detail-modal" class="fixed inset-0 bg-smanDark/80 dark:bg-black/90 hidden flex justify-center items-end md:items-center z-[70] p-4 backdrop-blur-sm transition-opacity opacity-0 pointer-events-none" onclick="if(event.target === this) app.closeDetail()">
+        <div class="bg-white dark:bg-darkCard w-full max-w-md rounded-t-3xl md:rounded-3xl shadow-2xl overflow-hidden transform translate-y-full transition-transform duration-300">
+            <div class="bg-gray-50 dark:bg-gray-800 p-5 border-b dark:border-gray-700 flex justify-between items-center">
+                <h3 class="text-lg font-bold dark:text-white">Detail Barang</h3>
+                <button onclick="app.closeDetail()" class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-500 flex items-center justify-center"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="detail-content" class="p-6 max-h-[70vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="login-modal" class="fixed inset-0 bg-smanDark/80 hidden flex justify-center items-center z-[60] p-4 backdrop-blur-sm">
+        <div class="bg-white dark:bg-darkCard p-8 rounded-3xl w-full max-w-sm text-center">
+            <h3 class="text-xl font-black mb-6 dark:text-white">Admin Login</h3>
+            <input type="password" id="admin-pass" placeholder="Password Admin" class="w-full p-4 bg-gray-50 dark:bg-darkInput border rounded-2xl mb-4 text-center dark:text-white">
+            <button onclick="app.checkLogin()" class="w-full py-3.5 bg-smanBlue text-white font-bold rounded-2xl">Masuk</button>
+            <button onclick="app.closeLoginModal()" class="mt-4 text-xs text-gray-400">Batal</button>
+        </div>
+    </div>
+
+    <!-- Templates -->
+    <template id="tpl-home">
+        <div class="space-y-6">
+            <div class="bg-white dark:bg-darkCard rounded-3xl p-8 shadow-sm border dark:border-gray-700 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-smanBlue"></div>
+                <h1 class="text-2xl md:text-3xl font-black mb-2 dark:text-white">Pusat Informasi Barang</h1>
+                <p class="text-sm text-gray-500 mb-8">Layanan mandiri siswa SMAN 1 Magetan.</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="app.navigate('report')" class="px-8 py-4 bg-smanBlue text-white rounded-2xl font-bold shadow-lg">Lapor Barang</button>
+                    <button onclick="app.navigate('list')" class="px-8 py-4 border-2 border-smanBlue text-smanBlue rounded-2xl font-bold">Cek Daftar</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white dark:bg-darkCard p-6 rounded-3xl shadow-sm border-b-4 border-smanRed">
+                    <p class="text-[10px] font-black text-smanRed uppercase mb-1">Hilang</p>
+                    <h3 class="text-4xl font-black dark:text-white" id="count-hilang">0</h3>
+                </div>
+                <div class="bg-white dark:bg-darkCard p-6 rounded-3xl shadow-sm border-b-4 border-smanBlue">
+                    <p class="text-[10px] font-black text-smanBlue uppercase mb-1">Titipan</p>
+                    <h3 class="text-4xl font-black dark:text-white" id="count-titipan">0</h3>
+                </div>
+                <div class="bg-white dark:bg-darkCard p-6 rounded-3xl shadow-sm border-b-4 border-smanYellow">
+                    <p class="text-[10px] font-black text-yellow-600 uppercase mb-1">Temuan</p>
+                    <h3 class="text-4xl font-black dark:text-white" id="count-temuan">0</h3>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-list">
+        <div class="space-y-6">
+            <div class="bg-white dark:bg-darkCard p-4 rounded-2xl shadow-sm flex flex-col md:flex-row gap-4">
+                <input type="text" id="search-input" onkeyup="app.renderItems()" placeholder="Cari barang..." class="flex-grow p-3 bg-gray-50 dark:bg-darkInput border rounded-xl dark:text-white">
+                <select id="filter-category" onchange="app.renderItems()" class="p-3 bg-gray-50 dark:bg-darkInput border rounded-xl dark:text-white">
+                    <option value="all">Semua</option>
+                    <option value="hilang">Hilang</option>
+                    <option value="temuan">Temuan</option>
+                    <option value="titipan">Titipan</option>
+                </select>
+            </div>
+            <div id="items-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            <div id="empty-state" class="hidden text-center py-20 text-gray-400">Data tidak ditemukan.</div>
+        </div>
+    </template>
+
+    <template id="tpl-report">
+        <div class="max-w-xl mx-auto">
+            <form onsubmit="app.handleFormSubmit(event)" class="bg-white dark:bg-darkCard p-8 rounded-3xl shadow-xl space-y-5">
+                <h2 class="text-xl font-bold dark:text-white">Formulir Laporan</h2>
+                <div class="flex gap-2">
+                    <label class="flex-1 text-center"><input type="radio" name="type" value="hilang" checked class="hidden peer"><div class="p-3 border rounded-xl peer-checked:bg-red-50 peer-checked:border-red-500 dark:text-gray-300">Hilang</div></label>
+                    <label class="flex-1 text-center"><input type="radio" name="type" value="temuan" class="hidden peer"><div class="p-3 border rounded-xl peer-checked:bg-yellow-50 peer-checked:border-yellow-500 dark:text-gray-300">Temuan</div></label>
+                    <label class="flex-1 text-center"><input type="radio" name="type" value="titipan" class="hidden peer"><div class="p-3 border rounded-xl peer-checked:bg-blue-50 peer-checked:border-blue-500 dark:text-gray-300">Titipan</div></label>
+                </div>
+                <input type="text" name="itemName" required placeholder="Nama Barang" class="w-full p-3 border rounded-xl dark:bg-darkInput dark:text-white">
+                <input type="date" name="date" required class="w-full p-3 border rounded-xl dark:bg-darkInput dark:text-white">
+                <input type="text" name="location" required placeholder="Lokasi" class="w-full p-3 border rounded-xl dark:bg-darkInput dark:text-white">
+                <textarea name="description" placeholder="Ciri fisik / Keterangan" class="w-full p-3 border rounded-xl dark:bg-darkInput dark:text-white"></textarea>
+                <input type="text" name="contact" required placeholder="Nama & Kelas / WhatsApp" class="w-full p-3 border rounded-xl dark:bg-darkInput dark:text-white">
+                <button type="submit" class="w-full py-4 bg-smanBlue text-white font-bold rounded-2xl">Kirim Laporan</button>
+            </form>
+        </div>
+    </template>
+
+    <template id="tpl-admin">
+        <div class="bg-white dark:bg-darkCard rounded-3xl overflow-hidden shadow-sm">
+            <div class="p-4 border-b flex justify-between items-center dark:border-gray-700">
+                <h2 class="font-bold dark:text-white">Admin Database</h2>
+                <button onclick="app.logoutAdmin()" class="text-xs text-red-500 font-bold">LOGOUT</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 dark:bg-gray-800 text-gray-500">
+                        <tr><th class="p-4 text-left">Item</th><th class="p-4 text-left">Status</th><th class="p-4 text-right">Aksi</th></tr>
+                    </thead>
+                    <tbody id="admin-table-body" class="divide-y dark:divide-gray-700"></tbody>
+                </table>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        // URL SCRIPT GOOGLE APPS SCRIPT
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyR-qsziMTnt6BgfKSFPBoWCsgFPLjechNv6s6TnoK43MxF64-PBeWBToMx15ynBFJC/exec";
+
+        const app = {
+            items: [],
+            isAdmin: false,
+            theme: 'light',
+
+            init: function() {
+                this.loadTheme();
+                this.loadLocalData();
+                this.navigate('home');
+            },
+
+            loadTheme: function() {
+                this.theme = localStorage.getItem('sman1_theme') || 'light';
+                this.applyTheme();
+            },
+
+            toggleTheme: function() {
+                this.theme = this.theme === 'light' ? 'dark' : 'light';
+                localStorage.setItem('sman1_theme', this.theme);
+                this.applyTheme();
+            },
+
+            applyTheme: function() {
+                document.documentElement.classList.toggle('dark', this.theme === 'dark');
+                const icon = document.getElementById('theme-icon');
+                if(icon) icon.className = this.theme === 'dark' ? 'fas fa-sun text-yellow-400' : 'fas fa-moon';
+            },
+
+            loadLocalData: function() {
+                const stored = localStorage.getItem('sman1_items');
+                if (stored) this.items = JSON.parse(stored);
+            },
+
+            syncFromSheets: async function() {
+                try {
+                    const response = await fetch(`${SCRIPT_URL}?action=read`);
+                    const remoteData = await response.json();
+                    if(remoteData && remoteData.length > 0) {
+                        this.items = remoteData;
+                        localStorage.setItem('sman1_items', JSON.stringify(this.items));
+                        this.updateDashboardStats();
+                        if(document.getElementById('items-grid')) this.renderItems();
+                    }
+                } catch (e) { console.log("Gagal sinkron database."); }
+            },
+
+            handleFormSubmit: async function(e) {
+                e.preventDefault();
+                const btn = e.target.querySelector('button[type="submit"]');
+                const originalText = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Mengirim...';
+
+                const fd = new FormData(e.target);
+                const data = {
+                    id: Date.now(),
+                    type: fd.get('type'),
+                    itemName: fd.get('itemName'),
+                    date: fd.get('date'),
+                    location: fd.get('location'),
+                    description: fd.get('description') || '-',
+                    contact: fd.get('contact'),
+                    status: fd.get('type') === 'hilang' ? 'Hilang' : (fd.get('type') === 'temuan' ? 'Ditemukan' : 'Dititipkan')
+                };
+
+                try {
+                    await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        mode: 'no-cors', // Penting untuk Apps Script POST
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    this.items.unshift(data);
+                    localStorage.setItem('sman1_items', JSON.stringify(this.items));
+                    this.showToast("Laporan terkirim ke Database!", "success");
+                    this.navigate('list');
+                } catch (error) {
+                    this.showToast("Gagal kirim online, data disimpan lokal.", "error");
+                    this.items.unshift(data);
+                    localStorage.setItem('sman1_items', JSON.stringify(this.items));
+                    this.navigate('list');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            },
+
+            renderItems: function() {
+                const grid = document.getElementById('items-grid');
+                if(!grid) return;
+                const query = document.getElementById('search-input').value.toLowerCase();
+                const category = document.getElementById('filter-category').value;
+                grid.innerHTML = '';
+
+                const filtered = this.items.filter(i => {
+                    const mSearch = i.itemname?.toLowerCase().includes(query) || i.name?.toLowerCase().includes(query);
+                    const mCat = category === 'all' || i.type === category;
+                    return mSearch && mCat;
+                });
+
+                if(filtered.length === 0) {
+                    document.getElementById('empty-state').classList.remove('hidden');
+                    return;
+                }
+                document.getElementById('empty-state').classList.add('hidden');
+
+                filtered.forEach(item => {
+                    const card = `
+                        <div onclick="app.showDetail(${item.id})" class="bg-white dark:bg-darkCard p-5 rounded-3xl border dark:border-gray-700 shadow-sm hover:shadow-md transition cursor-pointer">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-[10px] font-bold uppercase p-1 rounded bg-gray-100 dark:bg-gray-800 dark:text-gray-400">${item.type}</span>
+                                <span class="text-[10px] text-gray-400">${item.date}</span>
+                            </div>
+                            <h4 class="font-bold dark:text-white">${item.itemname || item.name}</h4>
+                            <p class="text-xs text-gray-500 mt-1 line-clamp-1">${item.location}</p>
+                            <div class="mt-4 flex justify-between items-center">
+                                <span class="text-[10px] font-black text-smanBlue">${item.status?.toUpperCase()}</span>
+                                <i class="fas fa-chevron-right text-gray-300 text-xs"></i>
+                            </div>
+                        </div>
+                    `;
+                    grid.insertAdjacentHTML('beforeend', card);
+                });
+            },
+
+            showDetail: function(id) {
+                const item = this.items.find(i => i.id == id);
+                if(!item) return;
+                const modal = document.getElementById('detail-modal');
+                const content = document.getElementById('detail-content');
+                content.innerHTML = `
+                    <div class="space-y-4 dark:text-gray-300">
+                        <div><p class="text-[10px] font-bold text-gray-400 uppercase">Nama Barang</p><p class="font-bold text-lg dark:text-white">${item.itemname || item.name}</p></div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><p class="text-[10px] font-bold text-gray-400 uppercase">Tanggal</p><p class="text-sm">${item.date}</p></div>
+                            <div><p class="text-[10px] font-bold text-gray-400 uppercase">Status</p><p class="text-sm font-bold text-smanBlue">${item.status}</p></div>
+                        </div>
+                        <div><p class="text-[10px] font-bold text-gray-400 uppercase">Lokasi</p><p class="text-sm">${item.location}</p></div>
+                        <div><p class="text-[10px] font-bold text-gray-400 uppercase">Keterangan</p><p class="text-sm italic">"${item.description || item.desc}"</p></div>
+                        <div class="pt-4 border-t dark:border-gray-700"><p class="text-[10px] font-bold text-gray-400 uppercase">Pelapor</p><p class="text-sm font-bold">${item.contact}</p></div>
+                    </div>
+                `;
+                modal.classList.remove('hidden');
+                setTimeout(() => { modal.classList.remove('opacity-0', 'pointer-events-none'); modal.querySelector('div').classList.remove('translate-y-full'); }, 10);
+            },
+
+            closeDetail: function() {
+                const modal = document.getElementById('detail-modal');
+                modal.querySelector('div').classList.add('translate-y-full');
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            },
+
+            navigate: function(p) {
+                document.getElementById('mobile-menu').classList.add('hidden');
+                if(p === 'admin' && !this.isAdmin) { this.openLoginModal(); return; }
+                document.querySelectorAll('nav button').forEach(b => b.classList.remove('active-nav'));
+                const btn = document.getElementById(`nav-${p}`);
+                if(btn) btn.classList.add('active-nav');
+                const main = document.getElementById('main-content');
+                const tpl = document.getElementById(`tpl-${p}`);
+                main.innerHTML = '';
+                main.appendChild(tpl.content.cloneNode(true));
+                if(p === 'home') this.updateDashboardStats();
+                if(p === 'list') this.renderItems();
+                if(p === 'admin') this.renderAdminTable();
+                window.scrollTo(0,0);
+            },
+
+            updateDashboardStats: function() {
+                const h = document.getElementById('count-hilang'); if(!h) return;
+                h.innerText = this.items.filter(i => i.type === 'hilang').length;
+                document.getElementById('count-titipan').innerText = this.items.filter(i => i.type === 'titipan').length;
+                document.getElementById('count-temuan').innerText = this.items.filter(i => i.type === 'temuan').length;
+            },
+
+            showToast: function(m, t) {
+                const c = document.getElementById('toast-container');
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-xl text-white shadow-lg text-xs font-bold ${t === 'success' ? 'bg-green-500' : 'bg-red-500'} toast-enter`;
+                div.innerText = m;
+                c.appendChild(div);
+                setTimeout(() => { div.classList.add('toast-enter-active'); setTimeout(() => div.remove(), 3000); }, 10);
+            },
+
+            openLoginModal: () => document.getElementById('login-modal').classList.remove('hidden'),
+            closeLoginModal: () => document.getElementById('login-modal').classList.add('hidden'),
+            checkLogin: function() {
+                if(document.getElementById('admin-pass').value === 'admin123') { 
+                    this.isAdmin = true; this.closeLoginModal(); this.navigate('admin'); 
+                } else this.showToast("Password salah!", "error");
+            },
+            logoutAdmin: function() { this.isAdmin = false; this.navigate('home'); },
+            renderAdminTable: function() {
+                const b = document.getElementById('admin-table-body');
+                b.innerHTML = this.items.map(i => `
+                    <tr class="dark:text-gray-300"><td class="p-4"><b>${i.itemname || i.name}</b><br><span class="text-[10px]">${i.contact}</span></td>
+                    <td class="p-4 text-xs">${i.status}</td><td class="p-4 text-right"><button onclick="app.deleteItem(${i.id})" class="text-red-400"><i class="fas fa-trash"></i></button></td></tr>
+                `).join('');
+            },
+            deleteItem: function(id) { 
+                if(confirm("Hapus?")) { this.items = this.items.filter(i => i.id != id); localStorage.setItem('sman1_items', JSON.stringify(this.items)); this.renderAdminTable(); }
+            },
+            toggleMobileMenu: () => document.getElementById('mobile-menu').classList.toggle('hidden')
+        };
+
+        window.onload = () => { app.init(); app.syncFromSheets(); };
+    </script>
+</body>
+</html>
